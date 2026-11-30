@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <title>DayLight Torrent</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Custom Integrated Titlebar -->
+  <header class="titlebar">
+    <div class="titlebar-brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12" />
+          <path d="m7 10 5 5 5-5" />
+          <path d="M5 19h14" />
+        </svg>
+      </div>
+      <span class="brand-name">DayLight</span>
+      <span class="brand-tag">TORRENT</span>
+    </div>
+
+    <div class="titlebar-telemetry">
+      <div class="telemetry-pill down" title="Total Download Speed">
+        <span class="dot"></span>
+        <span>↓</span>
+        <strong id="global-down-speed">0 B/s</strong>
+      </div>
+      <div class="telemetry-pill up" title="Total Upload Speed">
+        <span class="dot"></span>
+        <span>↑</span>
+        <strong id="global-up-speed">0 B/s</strong>
+      </div>
+      <div class="telemetry-pill peers" title="Connected Peers">
+        <span>Peers:</span>
+        <strong id="global-peers">0</strong>
+      </div>
+      <div class="telemetry-pill dht" title="Active Torrents">
+        <span>Active:</span>
+        <strong id="global-active">0</strong>
+      </div>
+    </div>
+    <!-- Space reserved for Windows native window controls -->
+    <div class="titlebar-window-spacer"></div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Transfers</div>
+        <button class="nav-item active" data-view="all">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
+          </span>
+          <span class="nav-text">All Torrents</span>
+          <span class="nav-badge" id="badge-all">0</span>
+        </button>
+        <button class="nav-item" data-view="downloading">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+          </span>
+          <span class="nav-text">Downloading</span>
+          <span class="nav-badge" id="badge-downloading">0</span>
+        </button>
+        <button class="nav-item" data-view="completed">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+          <span class="nav-text">Completed</span>
+          <span class="nav-badge" id="badge-completed">0</span>
+        </button>
+        <button class="nav-item" data-view="paused">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          </span>
+          <span class="nav-text">Paused</span>
+          <span class="nav-badge" id="badge-paused">0</span>
+        </button>
+        <button class="nav-item" data-view="seeding">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V8"/><path d="m7 13 5-5 5 5"/><path d="M4 4h16"/></svg>
+          </span>
+          <span class="nav-text">Seeding</span>
+          <span class="nav-badge" id="badge-seeding">0</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Manage</div>
+        <button class="nav-item" data-view="history">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </span>
+          <span class="nav-text">History</span>
+          <span class="nav-badge" id="badge-history">0</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span class="nav-text">Speed & Settings</span>
+        </button>
+      </div>
+
+      <div class="sidebar-sparkline-card">
+        <div class="spark-header">
+          <span>Live Bandwidth</span>
+          <span id="spark-peak" class="spark-peak">Peak: 0 B/s</span>
+        </div>
+        <svg id="speed-sparkline" class="sparkline-svg" viewBox="0 0 200 56" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="downGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <path id="spark-down-area" fill="url(#downGrad)" d="" />
+          <path id="spark-down-line" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="" />
+          <path id="spark-up-line" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="3 3" d="" />
+        </svg>
+        <div class="spark-legend">
+          <span class="leg-down">● Download</span>
+          <span class="leg-up">● Upload</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Quick Add & Action Toolbar -->
+      <section class="toolbar">
+        <div class="quick-add-bar">
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <input
+              id="quick-link-input"
+              type="text"
+              placeholder="Paste magnet link, http(s) .torrent URL, info hash, or local .torrent path..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="btn-paste" class="icon-btn-subtle" title="Paste from clipboard">Paste</button>
+          </div>
+          <button id="btn-quick-add" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span>Download</span>
+          </button>
+          <button id="btn-open-file" class="btn btn-secondary" title="Open .torrent file from disk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>.torrent File</span>
+          </button>
+          <button id="btn-advanced-add" class="btn btn-ghost" title="Add with options & file preview">
+            Options
+          </button>
+        </div>
+
+        <div class="action-strip" id="transfers-toolbar">
+          <div class="strip-left">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="search-input" type="text" placeholder="Filter transfers..." />
+            </div>
+            <select id="sort-select" class="select-control" title="Sort transfers">
+              <option value="newest">Sort: Newest</option>
+              <option value="name">Sort: Name</option>
+              <option value="progress">Sort: Progress</option>
+              <option value="speed">Sort: Speed</option>
+              <option value="size">Sort: Size</option>
+            </select>
+          </div>
+          <div class="strip-right">
+            <button id="btn-create-torrent" class="btn btn-sm btn-ghost" title="Create &amp; seed a new .torrent from file or folder">Create .torrent</button>
+            <button id="btn-resume-all" class="btn btn-sm btn-secondary">Resume All</button>
+            <button id="btn-pause-all" class="btn btn-sm btn-secondary">Pause All</button>
+            <button id="btn-clear-completed" class="btn btn-sm btn-danger-ghost">Clear Completed</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transfers List View -->
+      <section id="view-transfers" class="content-pane active">
+        <div id="torrent-list" class="torrent-list"></div>
+        <div id="empty-torrents" class="empty-state hidden">
+          <div class="empty-illustration">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+          </div>
+          <h3>No torrents in this view</h3>
+          <p>Paste a <strong>magnet link</strong>, <strong>.torrent URL</strong>, <strong>info hash</strong>, or drag &amp; drop a <strong>.torrent file</strong> anywhere in this window.</p>
+        </div>
+      </section>
+
+      <!-- History View -->
+      <section id="view-history" class="content-pane">
+        <div class="pane-header">
+          <div>
+            <h2>Download History</h2>
+            <p class="muted">Persistent activity log across sessions and system restarts</p>
+          </div>
+          <div class="pane-header-actions">
+            <input id="history-search" type="text" class="input-sm" placeholder="Search history..." />
+            <button id="btn-clear-history" class="btn btn-sm btn-danger-ghost">Clear History</button>
+          </div>
+        </div>
+        <div id="history-list" class="history-list"></div>
+        <div id="empty-history" class="empty-state hidden">
+          <h3>No history recorded yet</h3>
+          <p>Added, paused, resumed, completed, and removed torrent events will appear here.</p>
+        </div>
+      </section>
+
+      <!-- Settings View -->
+      <section id="view-settings" class="content-pane">
+        <div class="pane-header">
+          <div>
+            <h2>Speed &amp; Application Settings</h2>
+            <p class="muted">Tune swarm performance, persistence, and desktop behavior</p>
+          </div>
+          <button id="btn-save-settings" class="btn btn-primary">Save Settings</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>Storage &amp; Persistence</h3>
+            <div class="form-field">
+              <label>Default Download Folder</label>
+              <div class="folder-picker-row">
+                <input id="set-download-path" type="text" readonly />
+                <button id="btn-pick-folder" class="btn btn-secondary">Browse</button>
+                <button id="btn-open-default-folder" class="btn btn-ghost">Open</button>
+              </div>
+            </div>
+            <label class="toggle-row">
+              <div>
+                <strong>Auto-launch &amp; resume on Windows startup</strong>
+                <span class="muted">Automatically opens DayLight Torrent when you sign in and resumes incomplete downloads</span>
+              </div>
+              <input id="set-autostart" type="checkbox" />
+            </label>
+            <label class="toggle-row">
+              <div>
+                <strong>Minimize to System Tray on close</strong>
+                <span class="muted">Keep downloads running quietly in the background when closing the window</span>
+              </div>
+              <input id="set-minimize-tray" type="checkbox" />
+            </label>
+          </div>
+
+          <div class="settings-card">
+            <h3>Speed Optimization</h3>
+            <div class="form-field">
+              <label>Max Connections per Client (<span id="val-max-conns">150</span>)</label>
+              <input id="set-max-conns" type="range" min="30" max="300" step="10" />
+              <span class="field-hint">Higher values connect to more peers simultaneously for faster downloads.</span>
+            </div>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label>Max Active Downloads</label>
+                <input id="set-max-active" type="number" min="1" max="20" />
+              </div>
+              <div class="form-field">
+                <label>Seed Ratio Limit (0 = Unlimited)</label>
+                <input id="set-seed-ratio" type="number" min="0" max="50" step="0.1" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label>Download Speed Limit (KB/s, 0 = Unlimited)</label>
+                <input id="set-dl-limit" type="number" min="0" step="50" />
+              </div>
+              <div class="form-field">
+                <label>Upload Speed Limit (KB/s, 0 = Unlimited)</label>
+                <input id="set-ul-limit" type="number" min="0" step="50" />
+              </div>
+            </div>
+            <label class="toggle-row">
+              <div>
+                <strong>Enable High-Speed Public Tracker Boost</strong>
+                <span class="muted">Automatically merges active UDP/HTTP/WSS trackers on public torrents &amp; magnets</span>
+              </div>
+              <input id="set-extra-trackers" type="checkbox" />
+            </label>
+            <label class="toggle-row">
+              <div>
+                <strong>Continue Seeding After Completion</strong>
+                <span class="muted">Helps reciprocate bandwidth in the swarm after download finishes</span>
+              </div>
+              <input id="set-seed-complete" type="checkbox" />
+            </label>
+            <label class="toggle-row">
+              <div>
+                <strong>Sequential Download by Default</strong>
+                <span class="muted">Prioritizes pieces in order from start to end (ideal for video preview)</span>
+              </div>
+              <input id="set-sequential-default" type="checkbox" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Torrent Details Inspector Drawer -->
+      <section id="inspector" class="inspector hidden">
+        <div class="inspector-header">
+          <div class="inspector-title-group">
+            <h3 id="insp-name">Select a torrent</h3>
+            <span id="insp-hash" class="hash-pill" title="Click to copy InfoHash"></span>
+          </div>
+          <div class="inspector-tabs">
+            <button class="insp-tab active" data-tab="overview">Overview</button>
+            <button class="insp-tab" data-tab="files">Files (<span id="insp-files-count">0</span>)</button>
+            <button class="insp-tab" data-tab="trackers">Trackers (<span id="insp-trackers-count">0</span>)</button>
+          </div>
+          <button id="btn-close-inspector" class="icon-btn-subtle" title="Close details">✕</button>
+        </div>
+
+        <div id="insp-pane-overview" class="insp-pane active">
+          <div class="overview-grid">
+            <div class="ov-item"><span>Status</span><strong id="ov-status">-</strong></div>
+            <div class="ov-item"><span>Total Size</span><strong id="ov-size">-</strong></div>
+            <div class="ov-item"><span>Downloaded</span><strong id="ov-downloaded">-</strong></div>
+            <div class="ov-item"><span>Uploaded</span><strong id="ov-uploaded">-</strong></div>
+            <div class="ov-item"><span>Share Ratio</span><strong id="ov-ratio">-</strong></div>
+            <div class="ov-item"><span>Peers</span><strong id="ov-peers">-</strong></div>
+            <div class="ov-item"><span>Added</span><strong id="ov-added">-</strong></div>
+            <div class="ov-item"><span>Save Location</span><strong id="ov-path" class="truncate">-</strong></div>
+          </div>
+          <div class="overview-actions">
+            <label class="inline-check">
+              <input id="ov-sequential" type="checkbox" />
+              <span>Sequential Download (stream-friendly)</span>
+            </label>
+            <div class="ov-btn-group">
+              <button id="ov-verify" class="btn btn-sm btn-secondary">Verify Files</button>
+              <button id="ov-boost-peers" class="btn btn-sm btn-secondary">Boost Peers Now</button>
+              <button id="ov-copy-magnet" class="btn btn-sm btn-secondary">Copy Magnet URI</button>
+              <button id="ov-open-folder" class="btn btn-sm btn-primary">Open Save Folder</button>
+            </div>
+          </div>
+          <div id="ov-error-banner" class="error-banner hidden"></div>
+        </div>
+
+        <div id="insp-pane-files" class="insp-pane">
+          <div id="insp-files-list" class="files-list"></div>
+        </div>
+
+        <div id="insp-pane-trackers" class="insp-pane">
+          <div class="trackers-layout">
+            <div id="insp-trackers-list" class="trackers-list"></div>
+            <div class="add-tracker-box">
+              <label>Add Custom Trackers (one URL per line)</label>
+              <textarea id="custom-trackers-input" rows="4" placeholder="udp://tracker.opentrackr.org:1337/announce"></textarea>
+              <button id="btn-add-trackers" class="btn btn-sm btn-primary">Add Trackers &amp; Re-announce</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay hidden">
+    <div class="drop-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+      <h2>Drop .torrent file(s) to start downloading</h2>
+      <p>Supports single or multiple .torrent files</p>
+    </div>
+  </div>
+
+  <!-- Advanced Add Modal -->
+  <div id="modal-add" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Add Torrent with Options</h3>
+        <button class="icon-btn-subtle modal-close" data-close="modal-add">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label>Torrent Source (Magnet, HTTP/HTTPS .torrent URL, Info Hash, or Path)</label>
+          <textarea id="adv-input" rows="3" placeholder="Paste one or more links (one per line)..."></textarea>
+        </div>
+        <div class="form-field">
+          <label>Save To Folder</label>
+          <div class="folder-picker-row">
+            <input id="adv-save-path" type="text" readonly />
+            <button id="adv-browse-path" class="btn btn-secondary">Browse</button>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <label class="inline-check">
+            <input id="adv-sequential" type="checkbox" />
+            <span>Sequential download</span>
+          </label>
+          <label class="inline-check">
+            <input id="adv-paused" type="checkbox" />
+            <span>Add in paused state</span>
+          </label>
+        </div>
+        <div id="adv-preview-box" class="adv-preview hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="adv-inspect-btn" class="btn btn-secondary">Preview Files</button>
+        <div class="modal-footer-right">
+          <button class="btn btn-ghost modal-close" data-close="modal-add">Cancel</button>
+          <button id="adv-confirm-btn" class="btn btn-primary">Start Download</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remove Confirmation Modal -->
+  <div id="modal-remove" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Remove Torrent</h3>
+        <button class="icon-btn-subtle modal-close" data-close="modal-remove">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Remove <strong id="remove-torrent-name"></strong> from your download list?</p>
+        <label class="inline-check danger-check">
+          <input id="remove-delete-files" type="checkbox" />
+          <span>Also permanently delete downloaded files from disk</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost modal-close" data-close="modal-remove">Cancel</button>
+        <button id="remove-confirm-btn" class="btn btn-danger">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

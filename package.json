@@ -1,0 +1,26 @@
+{
+  "name": "daylight-torrent",
+  "version": "2.0.0",
+  "description": "DayLight Torrent - Professional Desktop BitTorrent Client",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "node electron/launch.cjs",
+    "dev": "node electron/launch.cjs --dev",
+    "test": "node test/torrentEngine.test.mjs",
+    "legacy-cli": "node link_site.cjs"
+  },
+  "keywords": [
+    "torrent",
+    "bittorrent",
+    "webtorrent",
+    "electron",
+    "desktop"
+  ],
+  "license": "GPL-3.0",
+  "dependencies": {
+    "webtorrent": "^3.0.21"
+  },
+  "devDependencies": {
+    "electron": "^35.7.5"
+  }
+}

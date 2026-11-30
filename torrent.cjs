@@ -1,66 +1,36 @@
 'use strict';
- 
-// using import
 
+const fs = require('fs');
+const path = require('path');
 
-const cliProgress = require('cli-progress');
-const fs = require("fs");
-const colors = require('ansi-colors');
+/**
+ * Legacy helper updated to avoid process.exit() and support direct download paths.
+ * For full desktop UI, persistence, pause/resume, and speed optimization, launch via `npm start`.
+ */
+async function plusSlides(torrentInput, downloadPath = path.join(process.cwd(), 'downloads')) {
+  const { default: WebTorrent } = await import('webtorrent');
+  const { PUBLIC_TRACKERS, resolveTorrentInput } = await import('./electron/trackers.mjs');
 
-function plusSlides(torrent){
-    const WebTorrent = require('webtorrent')
+  fs.mkdirSync(downloadPath, { recursive: true });
+  const resolved = await resolveTorrentInput(torrentInput);
 
-const client = new WebTorrent()
-const magnetURI = torrent;
+  return new Promise((resolve, reject) => {
+    const client = new WebTorrent({ maxConns: 150 });
+    client.on('error', reject);
 
-const bar = new cliProgress.SingleBar({
-    format: 'CLI Progress |' + colors.cyan('{bar}') + '| {percentage}% || {value}/{total} Chunks || Speed: speed',
-    barCompleteChar: '\u2588',
-    barIncompleteChar: '\u2591',
-    hideCursor: true
-});
-
-bar.start(100,0);
-
-client.add(magnetURI, function (torrent) {
-
-const files = torrent.files;
-let length = files.length;
-console.log("Number of files:- \t"+length);
-
-  // Got torrent metadata!
-//   console.log('Client is downloading:', torrent.infoHash)
-
-let interval = setInterval(() => {
-    // console.log("Progress : "+(torrent.progress * 100).toFixed()+ "%");
-    bar.update((torrent.progress * 100));
-    }, 1000);
-
-  files.forEach(function (file) {
-
-//.......................................................................................
-        const source = file.createReadStream();
-        const destination = fs.createWriteStream(file.name);
-        source.on('end',()=>{
-        console.log('file: \t\t', file.name,"downloaded successfuly");
-        length -= 1;
-        if(!length){ 
-            bar.stop();
-            console.log("completed");
-            clearInterval(interval);
-            process.exit();
-        }
-        }).pipe(destination);
-//.......................................................................................
-
-    // Display the file by appending it to the DOM. Supports video, audio, images, and
-    // more. Specify a container element (CSS selector or reference to DOM node).
-    // file.appendTo('body')
+    client.add(
+      resolved.torrentInput,
+      { path: downloadPath, announce: PUBLIC_TRACKERS },
+      (torrent) => {
+        console.log('Downloading:', torrent.name, '->', downloadPath);
+        torrent.on('done', () => {
+          console.log('Completed:', torrent.name);
+          client.destroy(() => resolve(torrent.infoHash));
+        });
+        torrent.on('error', reject);
+      }
+    );
   });
-
-
-});
-
 }
-// export { plusSlides };
- module.exports = {plusSlides};
+
+module.exports = { plusSlides };
